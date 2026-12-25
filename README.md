@@ -2,6 +2,7 @@
 
 By default, only 32..=127 are printed, the printable characters.
 
-`-a` or `--all` to print all 0..=127 ascii chars.
-
-`-m` or `--mem-profiler` to have the program use a tracking allocator, and print the memory usage at the end.
+## Options
+ - `-a` or `--all` to print all 0..=127 ascii chars.
+ - `-m` or `--mem-profiler` to have the program use a tracking allocator, and print the memory usage at the end.
+ - `-H` or `--no-header` to omit the header row.

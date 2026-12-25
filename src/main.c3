@@ -3,6 +3,7 @@ import std;
 import tabulator;
 
 const int COLS = 4;
+const int PRINTABLE_START = 32;
 
 fn void main(String[] args)
 {
@@ -19,16 +20,21 @@ fn void main(String[] args)
 
         Tabulator {COLS} t;
         t.init(alloc);
-        t.push_row({ "Description", "Char", "B10", "B16" });
 
-        if (array::contains(args, "-a") || array::contains(args, "--all")) {
-            tabulate_all(alloc, &t);
-        } else {
-            tabulate_printable(alloc, &t);
+        if (!array::contains(args, "-H") && !array::contains(args, "--no-header")) {
+            t.push_row({ "Description", "Char", "B10", "B16" });
         }
 
+        char lo = PRINTABLE_START;
+        char hi = 128;
+        if (array::contains(args, "-a") || array::contains(args, "--all")) {
+            lo = 0;
+        }
+
+        tabulate_range(alloc, &t, lo, hi);
+
         // Could've should've used streamed printing but it is what it is.
-        String out = t.to_string_alloc(alloc, 4)!!;
+        String out = t.to_string_alloc(alloc, 2)!!;
         io::printf("%s", out);
 
         if (is_tracker) {
@@ -38,27 +44,8 @@ fn void main(String[] args)
     };
 }
 
-fn void tabulate_all(Allocator alloc, Tabulator{COLS}* t) {
-    for (char item = 0; item < 128; item++) {
-        char? char_repr = get_char_repr(item);
-        String char_repr_str;
-        if (catch err = char_repr) {
-            char_repr_str = "<NP>";
-        } else {
-            char_repr_str = string::format(alloc, "%c", (char)item);
-        }
-
-        t.push_row({
-            get_char_desc(item),
-            char_repr_str,
-            string::format(alloc, "%d", item),
-            string::format(alloc, "0x%x", item),
-        });
-    }
-}
-
-fn void tabulate_printable(Allocator alloc, Tabulator{COLS}* t) {
-    for (char item = 32; item < 128; item++) {
+fn void tabulate_range(Allocator alloc, Tabulator{COLS}* t, char lo, char hi) {
+    for (char item = lo; item < hi; item++) {
         char? char_repr = get_char_repr(item);
         String char_repr_str;
         if (catch err = char_repr) {
